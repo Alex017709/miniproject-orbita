@@ -1,0 +1,92 @@
+<Window x:Class="ObservatoryUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ORBITA — Каталог космічних об'єктів"
+        Height="720" Width="1120" MinHeight="560" MinWidth="850"
+        WindowStartupLocation="CenterScreen" Background="#0A140C">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Text="ORBITA" Foreground="#C5ED82" FontSize="12" FontWeight="Bold"/>
+                <TextBlock Text="Каталог космічних об'єктів" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,3,0,0"/>
+            </StackPanel>
+            <Button Content="＋  Додати об'єкт" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Background="#C5ED82" Foreground="#0A140C" FontWeight="Bold" Padding="15,9"
+                    BorderThickness="0" Click="OpenAddModal_Click"/>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#0D1A11" BorderBrush="#183020" BorderThickness="1"
+                CornerRadius="4" Padding="12" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Об'єктів у каталозі:" Foreground="#8FA896" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TotalCountText" Text="0" Foreground="#C5ED82" FontWeight="Bold"
+                           FontSize="16" Margin="8,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="330"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#0D1A11" BorderBrush="#183020" BorderThickness="1"
+                    CornerRadius="4" Padding="10" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock Text="ОБ'ЄКТИ В ПАМ'ЯТІ" Foreground="#8FA896" FontSize="11"
+                               FontWeight="Bold" DockPanel.Dock="Top" Margin="5,4,5,10"/>
+                    <ListView x:Name="ObjectsListView" Background="Transparent" Foreground="White"
+                              BorderBrush="Transparent" SelectionChanged="ObjectsListView_SelectionChanged">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Тип" Width="90" DisplayMemberBinding="{Binding Type}"/>
+                                <GridViewColumn Header="Назва" Width="145" DisplayMemberBinding="{Binding Name}"/>
+                                <GridViewColumn Header="Маса" Width="90" DisplayMemberBinding="{Binding Mass}"/>
+                                <GridViewColumn Header="Результати обчислень" Width="280" DisplayMemberBinding="{Binding SpecificCalc}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1" Background="#0D1A11" BorderBrush="#183020" BorderThickness="1"
+                    CornerRadius="4" Padding="15">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="ВИБРАНИЙ ОБ'ЄКТ" Foreground="#5A8A68" FontSize="10"
+                                   FontWeight="Bold" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="DetailNameText" Text="Оберіть об'єкт зі списку" Foreground="#C5ED82"
+                                   FontSize="18" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,5"/>
+                        <TextBlock x:Name="DetailTypeText" Text="" Foreground="#8FA896" FontSize="12"
+                                   TextWrapping="Wrap" Margin="0,0,0,12"/>
+                        <Separator Background="#183020" Margin="0,0,0,12"/>
+                        <TextBlock Text="ПАРАМЕТРИ ОБ'ЄКТА" Foreground="#5A8A68" FontSize="10"
+                                   FontWeight="Bold" Margin="0,0,0,5"/>
+                        <TextBox x:Name="DetailInfoBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                 Background="#060C08" Foreground="#C5ED82" FontFamily="Consolas" FontSize="11"
+                                 Padding="8" BorderBrush="#183020" MinHeight="150" Margin="0,0,0,14"/>
+                        <TextBlock Text="РОЗРАХУНКИ МЕТОДІВ КЛАСУ" Foreground="#5A8A68" FontSize="10"
+                                   FontWeight="Bold" Margin="0,0,0,5"/>
+                        <TextBox x:Name="DetailMethodBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                 Background="#060C08" Foreground="#88FFAA" FontFamily="Consolas" FontSize="11"
+                                 Padding="8" BorderBrush="#183020" MinHeight="80" Margin="0,0,0,16"/>
+                        <Button Content="Редагувати" Background="#162E1F" Foreground="#C5ED82"
+                                FontWeight="Bold" Height="34" BorderThickness="0" Margin="0,0,0,8"
+                                Click="EditObject_Click"/>
+                        <Button Content="Зберегти в базу" Background="#1E422C" Foreground="#C5ED82"
+                                FontWeight="Bold" Height="34" BorderThickness="0" Margin="0,0,0,8"
+                                Click="SaveSingle_Click"/>
+                        <Button Content="Видалити з пам'яті та бази" Background="#421E1E" Foreground="#FFAAAA"
+                                FontWeight="Bold" Height="34" BorderThickness="0" Click="DeleteObject_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

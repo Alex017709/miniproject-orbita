@@ -1,0 +1,15 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\Data",
+    "\\Data\\Interfaces",
+    "\\Data\\Modals",
+    "\\Data\\Modals\\Base",
+    "\\Data\\Modals\\CosmicObject",
+    "\\Realeas",
+    "\\Service",
+    "\\Src"
+  ],
+  "SelectedNode": "\\Src\\main.cpp",
+  "PreviewInSolutionExplorer": false
+}

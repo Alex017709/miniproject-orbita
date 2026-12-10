@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.ComponentModel;
 using WinForms = System.Windows.Forms;
 
 namespace ObservatoryUI
@@ -76,6 +77,8 @@ namespace ObservatoryUI
 
         public ObservableCollection<CosmicItemVM> Items { get; set; } = new();
         private WinForms.NotifyIcon _notifyIcon;
+        private WinForms.ContextMenuStrip _trayMenu;
+        private bool _isExiting;
 
         public MainWindow()
         {
@@ -85,14 +88,57 @@ namespace ObservatoryUI
             LoadSavedObjects();
             UpdateCount();
 
+            _trayMenu = new WinForms.ContextMenuStrip();
+            _trayMenu.Items.Add("Відкрити ORBITA", null, (_, _) => ShowFromTray());
+            _trayMenu.Items.Add(new WinForms.ToolStripSeparator());
+            _trayMenu.Items.Add("Вийти", null, (_, _) => ExitFromTray());
+
             _notifyIcon = new WinForms.NotifyIcon
             {
                 Icon = System.Drawing.SystemIcons.Application,
                 Visible = true,
-                Text = "ORBITA Observatory"
+                Text = "ORBITA Observatory",
+                ContextMenuStrip = _trayMenu
             };
-            _notifyIcon.DoubleClick += (s, args) => { this.Show(); this.WindowState = WindowState.Normal; };
-            this.StateChanged += (s, args) => { if (this.WindowState == WindowState.Minimized) { this.Hide(); } };
+            _notifyIcon.MouseClick += NotifyIcon_MouseClick;
+            this.StateChanged += MainWindow_StateChanged;
+            this.Closing += MainWindow_Closing;
+        }
+
+        private void NotifyIcon_MouseClick(object sender, WinForms.MouseEventArgs e)
+        {
+            if (e.Button == WinForms.MouseButtons.Left)
+                ShowFromTray();
+        }
+
+        private void MainWindow_StateChanged(object sender, EventArgs e)
+        {
+            if (WindowState == WindowState.Minimized)
+                Hide();
+        }
+
+        private void MainWindow_Closing(object sender, CancelEventArgs e)
+        {
+            // The window's close button minimizes the application to the tray.
+            // The tray menu is the explicit way to terminate the process.
+            if (!_isExiting)
+            {
+                e.Cancel = true;
+                Hide();
+            }
+        }
+
+        private void ShowFromTray()
+        {
+            Show();
+            WindowState = WindowState.Normal;
+            Activate();
+        }
+
+        private void ExitFromTray()
+        {
+            _isExiting = true;
+            Close();
         }
 
         private void LoadSavedObjects()
@@ -154,7 +200,9 @@ namespace ObservatoryUI
         protected override void OnClosed(EventArgs e)
         {
             foreach (var item in Items.ToArray()) ReleaseNativeObject(item);
+            _notifyIcon.MouseClick -= NotifyIcon_MouseClick;
             _notifyIcon.Dispose();
+            _trayMenu.Dispose();
             base.OnClosed(e);
         }
 
